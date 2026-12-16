@@ -4,7 +4,7 @@ from routers import general_router, jira_router, github_router, gitlab_router, a
 
 import os
 
-app = FastAPI(title="QMetrix Backend API")
+app = FastAPI(title="Prismara Backend API")
 
 allowed_origins_env = os.getenv("ALLOWED_ORIGINS", "")
 allowed_origins = [origin.strip() for origin in allowed_origins_env.split(",") if origin.strip()] if allowed_origins_env else ["*"]

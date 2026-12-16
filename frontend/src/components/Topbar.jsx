@@ -331,7 +331,7 @@ function Topbar({ user, companyName, logout, currentPage, onToggleNav, navOpen, 
         <div className="q-top-left"><button className="q-icon-button q-desktop-toggle" onClick={onToggleSidebar} aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"} title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!sidebarCollapsed} aria-controls="app-navigation">{sidebarCollapsed ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}</button><button className="q-icon-button q-mobile-toggle" onClick={onToggleNav} aria-label="Open navigation" aria-expanded={navOpen} aria-controls="app-navigation"><Menu size={20} /></button>
           <div className="flex flex-col">
             <div className="q-top-name">
-              {{ "standup": "Standup", "qmetry360": "Release readiness", "eng-metrics": "Engineering metrics", "tech-quality": "Tech quality", "release": "Release", "integration": "Integrations", "settings": "Settings", "capacity-planning": "Capacity planning", "roles-and-billing": "Roles & rate card" }[currentPage] || "QMetrix360"}
+              {{ "standup": "Standup", "qmetry360": "Release readiness", "eng-metrics": "Engineering metrics", "tech-quality": "Tech quality", "release": "Release", "integration": "Integrations", "settings": "Settings", "capacity-planning": "Capacity planning", "roles-and-billing": "Roles & rate card" }[currentPage] || "Prismara 360"}
             </div>
             <span className="q-top-sub">
               Quality Quantified

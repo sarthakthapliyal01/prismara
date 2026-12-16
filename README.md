@@ -1,6 +1,8 @@
-# QMetrix
+# Prismara
 
 Multi-tenant engineering delivery dashboard that brings Jira, GitHub, GitLab and Azure Boards data into one workspace: daily standup metrics (burndown, burnup, churn, sprint goal), capacity planning, pull-request tracking and release views.
+
+**Why the name?** A prism takes scattered light and reveals its structure. Prismara does the same for engineering delivery: it takes scattered data from Jira, GitHub, GitLab and Azure Boards and reveals one clear picture of delivery health — many inputs, one clear spectrum.
 
 ## Structure
 

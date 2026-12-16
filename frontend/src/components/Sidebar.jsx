@@ -2,7 +2,7 @@ import { Home, LineChart, Users, Shield, Plug, Settings, X } from "lucide-react"
 import { Brand } from "./ui/ProductUI";
 export default function Sidebar({ currentPage, setCurrentPage, onClose }) {
   const items = [
-    { id: "qmetry360", label: "QMetry360", icon: Home },
+    { id: "qmetry360", label: "Prismara 360", icon: Home },
     { id: "eng-metrics", label: "Eng Metrics", icon: LineChart },
     { id: "standup", label: "Standup", icon: Users },
     { id: "tech-quality", label: "Tech Quality", icon: Shield },

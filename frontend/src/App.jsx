@@ -13,7 +13,7 @@ import AzureBoardsIntegration from "./components/AzureBoardsIntegration";
 import GitHubIntegration from "./components/GithubIntegration";
 import GitLabIntegration from "./components/GitlabIntegration";
 import IntegrationsPage from "./components/IntegrationsPage";
-import QMetry360 from "./components/QMetry360";
+import Prismara360 from "./components/Prismara360";
 import CapacityPlanning from "./Pages/CapacityPlanning";
 import { API_BASE_URL } from "./utils/api";
 
@@ -115,7 +115,7 @@ function App() {
   const renderPage = () => {
     switch (currentPage) {
       case "qmetry360":
-        return <QMetry360 user={user} companyName={companyName} />;
+        return <Prismara360 user={user} companyName={companyName} />;
       case "eng-metrics":
         return <ComingSoon title="Eng Metrics" />;
       case "standup":

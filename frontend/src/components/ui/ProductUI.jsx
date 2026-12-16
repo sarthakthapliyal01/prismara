@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { Activity, X } from "lucide-react";
 
 export function Brand() {
-  return <div className="q-brand"><span className="q-brand-mark" aria-hidden="true">Q</span><span className="q-brand-label">QMetrix<span style={{color:"var(--text-secondary)"}}>360</span></span></div>;
+  return <div className="q-brand"><span className="q-brand-mark" aria-hidden="true">P</span><span className="q-brand-label">Prismara<span style={{color:"var(--text-secondary)"}}>360</span></span></div>;
 }
 export function PageHeader({ eyebrow = "Workspace intelligence", title, description, children }) {
   return <div className="q-page-header"><div><div className="q-eyebrow">{eyebrow}</div><h1>{title}</h1>{description && <p>{description}</p>}</div>{children}</div>;

@@ -3,7 +3,7 @@ import { PageHeader } from "./ui/ProductUI";
 import React, { useEffect, useState, useCallback } from "react";
 import { Loader2 } from "lucide-react";
 
-function QMetry360() {
+function Prismara360() {
   const [loading, setLoading] = useState(true);
   const [bugStats, setBugStats] = useState({ total: 0, open: 0, closed: 0 });
   const [taskStats, setTaskStats] = useState({ total: 0, open: 0, closed: 0 });
@@ -119,7 +119,7 @@ function QMetry360() {
         calculateStats(issues);
       }
     } catch (err) {
-      console.error("Error fetching Jira issues for QMetry360:", err);
+      console.error("Error fetching Jira issues for Prismara 360:", err);
     } finally {
       setLoading(false);
     }
@@ -151,7 +151,7 @@ function QMetry360() {
   }, [currentSprintId, fetchIssuesData]);
 
   return <section className="q-page">
-    <PageHeader eyebrow="QMetrix360 / delivery overview" title="Release readiness" description="A focused view of bugs and tasks in the selected sprint.">
+    <PageHeader eyebrow="Prismara 360 / delivery overview" title="Release readiness" description="A focused view of bugs and tasks in the selected sprint.">
       {loading && <Loader2 size={18} className="animate-spin text-accent" />}
     </PageHeader>
     <div className="q-readiness-grid">{[{name:"Bugs", stats:bugStats},{name:"Tasks",stats:taskStats}].map(({name,stats}) => <article className="q-readiness-card" key={name}>
@@ -162,4 +162,4 @@ function QMetry360() {
     </article>)}</div>
   </section>;
 }
-export default QMetry360;
+export default Prismara360;
