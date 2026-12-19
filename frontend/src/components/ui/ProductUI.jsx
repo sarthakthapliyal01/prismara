@@ -3,16 +3,13 @@ import { createPortal } from "react-dom";
 import { Activity, X } from "lucide-react";
 
 export function Brand() {
-  return <div className="q-brand"><span className="q-brand-mark" aria-hidden="true">P</span><span className="q-brand-label">Prismara<span style={{color:"var(--text-secondary)"}}>360</span></span></div>;
+  return <div className="q-brand"><span className="q-brand-mark" aria-hidden="true">P</span><span className="q-brand-label">Prismara</span></div>;
 }
 export function PageHeader({ eyebrow = "Workspace intelligence", title, description, children }) {
   return <div className="q-page-header"><div><div className="q-eyebrow">{eyebrow}</div><h1>{title}</h1>{description && <p>{description}</p>}</div>{children}</div>;
 }
 export function EmptyState({ title = "No data available", description = "Select a project and sprint to see the available data.", loading = false }) {
   return <div className="q-chart-empty" role="status">{loading ? <div className="q-skeleton" aria-hidden="true" /> : <Activity size={25} strokeWidth={1.5} aria-hidden="true" />}<strong>{loading ? "Loading data…" : title}</strong>{!loading && <p>{description}</p>}</div>;
-}
-export function PlaceholderPage({ title, description = "This page is coming soon." }) {
-  return <section className="q-page"><PageHeader title={title} /><div className="q-placeholder"><Activity aria-hidden="true" /><span className="q-badge">COMING SOON</span><h2>{title}</h2><p>{description}</p></div></section>;
 }
 export function Modal({ title, onClose, children }) {
   const ref = useRef(null);

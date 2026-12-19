@@ -7,6 +7,7 @@ from pydantic import BaseModel
 from database import meta_db
 from models.pull_request import PullRequest
 from utils import get_tenant_db, to_object_id, sanitize_doc
+from services.github_metrics import calculate_github_eng_metrics
 
 router = APIRouter(tags=["GitHub Integration"])
 
@@ -20,6 +21,13 @@ class SaveGitHubRequest(BaseModel):
     companyName: str
     github_owner: str
     github_token: str
+
+
+@router.get("/github/eng-metrics/{company_name}")
+async def get_github_eng_metrics(company_name: str):
+    tenant_db = get_tenant_db(company_name)
+    pull_requests = await tenant_db.github_prs.find().to_list(None)
+    return calculate_github_eng_metrics(pull_requests)
 
 
 @router.post("/github/test-connection")
@@ -260,8 +268,8 @@ async def get_github_prs(company_name: str, repo_name: Optional[str] = None):
 
     if merge_durations_seconds:
         avg_seconds = sum(merge_durations_seconds) / len(merge_durations_seconds)
-        avg_hours = int(avg_seconds // 3600)
-        avg_mins = int((avg_seconds % 3600) // 60)
+        avg_hours = int(avg_seconds // (60 * 60))
+        avg_mins = int((avg_seconds % (60 * 60)) // 60)
         avg_time_to_merge_str = f"{avg_hours} hrs {avg_mins}m" if avg_hours > 0 else f"{avg_mins}m"
     else:
         avg_time_to_merge_str = "0h 0m"

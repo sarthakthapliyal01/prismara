@@ -1,13 +1,11 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from routers import general_router, jira_router, github_router, gitlab_router, azure_boards_router
-
-import os
+from core.config import ALLOWED_ORIGINS
 
 app = FastAPI(title="Prismara Backend API")
 
-allowed_origins_env = os.getenv("ALLOWED_ORIGINS", "")
-allowed_origins = [origin.strip() for origin in allowed_origins_env.split(",") if origin.strip()] if allowed_origins_env else ["*"]
+allowed_origins = [origin.strip() for origin in ALLOWED_ORIGINS.split(",") if origin.strip()] if ALLOWED_ORIGINS else ["*"]
 
 app.add_middleware(
     CORSMiddleware,
