@@ -1,6 +1,8 @@
 import { API_BASE_URL, apiClient } from "../../utils/api";
+import { downloadCsv } from "../../utils/export";
 import { PageHeader } from "../../components/ui/ProductUI";
 import { useState, useEffect, useCallback } from "react";
+import { Download, Printer } from "lucide-react";
 import {
   ChurnCard,
   CapacityCard,
@@ -14,7 +16,10 @@ import {
   ReleaseBurndownCard,
 } from "./components/index";
 
-function Standup({ onOpenCapacityDetails }) {
+function Standup({ companyName, onOpenCapacityDetails }) {
+  const [projects, setProjects] = useState([]);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState("");
   const [currentProject, setCurrentProject] = useState(() => localStorage.getItem("currentProject") || "");
   const [currentSprint, setCurrentSprint] = useState(() => {
     const saved = localStorage.getItem("selectedSprint");
@@ -116,6 +121,7 @@ function Standup({ onOpenCapacityDetails }) {
       .then((data) => {
         const projects = data.projects || data;
         if (Array.isArray(projects)) {
+          setProjects(projects);
           if (projects.length > 0) {
             const savedProject = localStorage.getItem("currentProject");
             if (savedProject && projects.some((p) => String(p.projectId) === savedProject)) {
@@ -130,6 +136,117 @@ function Standup({ onOpenCapacityDetails }) {
       })
       .catch((error) => console.error("Error fetching Jira projects:", error));
   }, []);
+
+  const handleExportCsv = async () => {
+    const activeCompany = companyName || localStorage.getItem("companyName");
+    if (!activeCompany) {
+      setExportError("Select a workspace before exporting.");
+      return;
+    }
+
+    setExporting(true);
+    setExportError("");
+    try {
+      const params = new URLSearchParams();
+      if (currentProject) params.set("project_id", currentProject);
+      if (isReleaseMode && currentRelease) {
+        params.set("release_name", currentRelease);
+      } else if (currentSprint) {
+        params.set("sprint_id", currentSprint);
+      }
+
+      const targetUrl = `${API_BASE_URL}/jira/sprint-issues/${encodeURIComponent(activeCompany)}?${params}`;
+      const churnParams = new URLSearchParams();
+      if (currentProject) churnParams.set("project_id", currentProject);
+      if (isReleaseMode && currentRelease) churnParams.set("release_name", currentRelease);
+      const churnUrl = `${API_BASE_URL}/jira/churn-data/${encodeURIComponent(activeCompany)}?${churnParams}`;
+      const [issuesResponse, churnResponse] = await Promise.all([
+        apiClient(targetUrl),
+        apiClient(churnUrl),
+      ]);
+      if (!issuesResponse.ok || !churnResponse.ok) {
+        throw new Error("Unable to load current project data for export.");
+      }
+      const [issueData, churnData] = await Promise.all([
+        issuesResponse.json(),
+        churnResponse.json(),
+      ]);
+
+      const issues = Array.isArray(issueData.issues) ? issueData.issues : [];
+      const churnRows = Array.isArray(churnData.churnData) ? churnData.churnData : [];
+      const activeChurnRows = churnRows.filter((item) => {
+        const sprintId = String(item.sprintId || "").toLowerCase();
+        const sprintName = String(item.sprint || "").toLowerCase();
+        if (isReleaseMode) {
+          const release = currentRelease.toLowerCase();
+          return sprintId === `release_${release}` || sprintName === release || sprintName === `release ${release}`;
+        }
+        return !currentSprint || sprintId === currentSprint.toLowerCase() || sprintName === currentSprint.toLowerCase();
+      });
+
+      const project = projects.find((item) => String(item.projectId) === String(currentProject));
+      const projectLabel = project?.projectName || project?.name || project?.projectKey || currentProject || "All projects";
+      const selectedTarget = isReleaseMode ? currentRelease : currentSprint;
+      const selectionLabel = isReleaseMode ? "Release" : "Sprint";
+      const rows = [
+        ["Section", "Metric or ID", "Value", "Type or Status", "Project or Author", "Count or Date", "Details", "Link"],
+        ["Selection", "Workspace", activeCompany],
+        ["Selection", "Project", projectLabel],
+        ["Selection", selectionLabel, selectedTarget || "All"],
+        ["Selection", "Repository", selectedRepo],
+        [],
+        ["Pull request summary", "Total PRs", prData.summary.totalPRs],
+        ["Pull request summary", "Open PRs", prData.summary.openPRs],
+        ["Pull request summary", "Reviewed PRs", prData.summary.reviewed],
+        ["Pull request summary", "Unreviewed PRs", prData.summary.unreviewed],
+        ["Pull request summary", "Merged PRs", prData.summary.mergedPRs],
+        ["Pull request summary", "Closed without merge", prData.summary.closedNoMerge],
+        ["Pull request summary", "Average time to merge", prData.summary.avgTimeToMerge],
+        ["Pull request summary", "First-time pass rate", prData.summary.firstTimePassRate],
+        [],
+        ["Pull requests table", "PR ID", "Title", "Author", "Status", "Merged", "Days Open", "Reviewer", "URL"],
+        ...prData.prs.map((pr) => [
+          "Pull request",
+          pr.prId,
+          pr.title,
+          pr.author || pr.prCreatedBy,
+          pr.status,
+          pr.merged,
+          pr.daysOpen,
+          pr.reviewer,
+          pr.htmlUrl,
+        ]),
+        [],
+        ["Issue table", "Issue Key", "Summary", "Type", "Status", "Priority", "Assignee", "Due Date", "Story Points"],
+        ...issues.map((issue) => [
+          "Issue",
+          issue.key || issue.issueKey || issue.issueId,
+          issue.summary,
+          issue.type?.name || issue.type || issue.issueType?.name,
+          issue.status?.name || issue.status || issue.state,
+          issue.priority,
+          issue.assignee,
+          issue.duedate,
+          issue.storyPoints,
+        ]),
+        [],
+        ["Churn table", selectionLabel, "Issue Type", "Planned", "Added", "Removed", "Churn (%)"],
+        ...activeChurnRows.flatMap((item) =>
+          ["All", "Story", "Task", "Bug"].map((type) => {
+            const metrics = item.metrics?.[type] || {};
+            return ["Churn", item.sprint, type, metrics.planned, metrics.added, metrics.removed, metrics.churn];
+          }),
+        ),
+      ];
+
+      downloadCsv("standup-export.csv", rows);
+    } catch (error) {
+      console.error("Standup CSV export failed:", error);
+      setExportError(error.message || "Unable to export standup data.");
+    } finally {
+      setExporting(false);
+    }
+  };
 
   useEffect(() => {
     void fetchProjects();
@@ -230,7 +347,18 @@ function Standup({ onOpenCapacityDetails }) {
 
   return (
     <div className="q-page">
-      <PageHeader eyebrow="Daily delivery" title="Standup" description="Sprint health, team capacity, and delivery progress." /><div className="q-dashboard">
+      <PageHeader eyebrow="Daily delivery" title="Standup" description="Sprint health, team capacity, and delivery progress.">
+        <div className="q-page-actions q-no-print">
+          <button type="button" className="q-button" onClick={handleExportCsv} disabled={exporting}>
+            <Download size={16} />{exporting ? "Preparing CSV…" : "Export CSV"}
+          </button>
+          <button type="button" className="q-button" onClick={() => window.print()}>
+            <Printer size={16} />Print / PDF
+          </button>
+        </div>
+      </PageHeader>
+      {exportError && <p className="q-export-error" role="alert">{exportError}</p>}
+      <div className="q-dashboard">
         <ChurnCard
           currentProject={currentProject}
           currentSprint={currentSprint}

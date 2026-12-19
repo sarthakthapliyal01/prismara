@@ -54,6 +54,7 @@ class PullRequest(BaseModel):
     mergeable: Optional[str] = None
     merged: Optional[str] = None
     prNumber: Optional[int] = None
+    htmlUrl: Optional[str] = None
     branchName: Optional[str] = None
     reviews: List[ReviewSchema] = []
     commits: List[CommitSchema] = []

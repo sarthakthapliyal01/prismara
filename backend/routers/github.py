@@ -8,6 +8,7 @@ from database import meta_db
 from models.pull_request import PullRequest
 from utils import get_tenant_db, to_object_id, sanitize_doc
 from services.github_metrics import calculate_github_eng_metrics
+from services.slack_service import check_alerts_after_sync
 
 router = APIRouter(tags=["GitHub Integration"])
 
@@ -215,6 +216,15 @@ async def sync_github_repos(company_name: str):
 
 @router.post("/github/sync-all/{company_name}")
 async def sync_all_github_data(company_name: str):
+    result = await sync_github_data(company_name)
+    alert_result = await check_alerts_after_sync(company_name)
+    result["alertStatus"] = alert_result.get("status")
+    result["alertError"] = alert_result.get("error")
+    result["alertSkippedConditions"] = alert_result.get("skippedConditions", [])
+    return result
+
+
+async def sync_github_data(company_name: str):
     repos_res = await sync_github_repos(company_name)
     prs_res = await sync_github_prs(company_name)
     return {
@@ -524,6 +534,7 @@ async def sync_github_prs(company_name: str):
                             "mergeable": mergeable_val,
                             "merged": merged_val,
                             "prNumber": pr_number,
+                            "htmlUrl": pr.get("html_url"),
                             "branchName": branch_name,
                             "reviews": reviews_data,
                             "commits": commits_data,

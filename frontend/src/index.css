@@ -444,6 +444,39 @@
   box-shadow: 0 12px 28px -4px rgba(0, 0, 0, 0.12), 0 0 0 1px var(--border-default) !important;
 }
 
+.q-page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.q-export-error { margin: 0 0 12px; color: var(--danger); font-size: 14px; }
+.q-settings-slack { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 18px; }
+.q-slack-form { display: grid; gap: 8px; width: 100%; }
+.q-slack-form label { font-size: 14px; font-weight: 600; }
+.q-slack-form input { width: 100%; min-width: 0; min-height: 42px; padding: 9px 12px; border: 1px solid var(--border-default); border-radius: 8px; background: var(--bg-control); color: var(--text-primary); }
+.q-slack-form input:focus { outline: 2px solid color-mix(in srgb, var(--accent) 45%, transparent); border-color: var(--accent); }
+.q-settings-help { color: var(--text-secondary); font-size: 12px; }
+.q-settings-success { grid-column: 1 / -1; color: var(--success); font-size: 14px; }
+@media (max-width: 767px) {
+  .q-settings-slack { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media print {
+  @page { size: landscape; margin: 12mm; }
+  html, body { background: #fff !important; color: #111 !important; }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .q-sidebar, .q-topline, .q-filterbar, .q-nav-backdrop, .q-no-print, .q-toaster, .q-toast,
+  button, select, .q-table-footer, .q-card-tools { display: none !important; }
+  .q-shell, .q-shell-body, .q-main { display: block !important; width: 100% !important; min-height: 0 !important; overflow: visible !important; padding: 0 !important; background: #fff !important; }
+  .q-page { max-width: none !important; margin: 0 !important; padding: 0 !important; color: #111 !important; }
+  .q-page-header { margin-bottom: 12px !important; }
+  .q-dashboard { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
+  .q-dashboard > * { grid-column: auto !important; }
+  .q-dashboard > .q-card--prs, .q-dashboard > :last-child { grid-column: 1 / -1 !important; }
+  .q-card, .q-readiness-card { min-height: 0 !important; break-inside: avoid; border: 1px solid #aaa !important; background: #fff !important; color: #111 !important; box-shadow: none !important; }
+  .q-card h2, .q-card span, .q-card p, .q-readiness-card h2 { color: #111 !important; }
+  .q-readiness-grid { max-width: none !important; }
+  .q-card .overflow-x-auto, .q-card .overflow-y-auto { max-height: none !important; overflow: visible !important; }
+  .q-table { font-size: 9pt !important; }
+  .q-table tr { break-inside: avoid; }
+}
+
 .q-toast-success {
   border-left: 3.5px solid var(--color-success) !important;
 }

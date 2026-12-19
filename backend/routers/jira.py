@@ -9,8 +9,9 @@ from database import meta_db
 from models.board import Board
 from models.jira_release import JiraRelease
 from utils import get_tenant_db, to_object_id, sanitize_doc, parse_dt
-from routers.github import sync_all_github_data
+from routers.github import sync_github_data
 from services import jira_release_service, jira_sync_service
+from services.slack_service import check_alerts_after_sync
 from services.jira_release_service import calculate_and_save_release_burndown_data
 
 router = APIRouter(tags=["Jira Integration"])
@@ -210,12 +211,17 @@ async def sync_all_jira_data(company_name: str):
     if github_conn:
         # 6. Sync GitHub Repos & PRs if GitHub integration exists
         try:
-            await sync_all_github_data(company_name)
+            await sync_github_data(company_name)
         except Exception as e:
             print(f"Error syncing GitHub data in sync-all: {e}")
 
+    alert_result = await check_alerts_after_sync(company_name)
+
     return {
         "message": "Data synced successfully",
+        "alertStatus": alert_result.get("status"),
+        "alertError": alert_result.get("error"),
+        "alertSkippedConditions": alert_result.get("skippedConditions", []),
         "totalProjects": proj_res.get("totalProjects", 0),
         "totalBoards": boards_res.get("totalBoards", 0),
         "totalReleases": releases_res.get("totalSynced", 0),

@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from routers import general_router, jira_router, github_router, gitlab_router, azure_boards_router
+from routers import general_router, jira_router, github_router, gitlab_router, azure_boards_router, slack_router
 from core.config import ALLOWED_ORIGINS
 
 app = FastAPI(title="Prismara Backend API")
@@ -20,4 +20,5 @@ app.include_router(jira_router)
 app.include_router(github_router)
 app.include_router(gitlab_router)
 app.include_router(azure_boards_router)
+app.include_router(slack_router)
 

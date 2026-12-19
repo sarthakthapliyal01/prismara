@@ -7,6 +7,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from database import meta_db
 from utils import get_tenant_db, sanitize_doc
+from services.slack_service import check_alerts_after_sync
 
 router = APIRouter(tags=["Azure Boards Integration"])
 
@@ -299,4 +300,11 @@ async def sync_azure_work_items(company_name: str):
             except Exception as e:
                 print(f"Error syncing project {proj_name}: {e}")
 
-    return {"message": f"Synced {total_synced} work items from Azure Boards", "count": total_synced}
+    alert_result = await check_alerts_after_sync(company_name)
+    return {
+        "message": f"Synced {total_synced} work items from Azure Boards",
+        "count": total_synced,
+        "alertStatus": alert_result.get("status"),
+        "alertError": alert_result.get("error"),
+        "alertSkippedConditions": alert_result.get("skippedConditions", []),
+    }
