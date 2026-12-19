@@ -3,6 +3,7 @@ import { EmptyState, Modal } from "./components/ui/ProductUI";
 import StandupPage from "./pages/standup/StandupPage";
 import CapacityPlanningPage from "./pages/capacity/CapacityPlanningPage";
 import ReleaseReadiness from "./pages/release-readiness/ReleaseReadiness";
+import DoraPage from "./pages/dora/DoraPage";
 import EngMetricsPage from "./pages/eng-metrics/EngMetricsPage";
 import TechQualityPage from "./pages/tech-quality/TechQualityPage";
 import IntegrationsPage from "./pages/integrations/IntegrationsPage";
@@ -27,6 +28,7 @@ export default function WorkspacePages({ currentPage, setCurrentPage, user, comp
   switch (currentPage) {
     case "release-readiness":
       return <ReleaseReadiness user={user} companyName={companyName} />;
+    case "dora": return <DoraPage companyName={companyName} />;
     case "eng-metrics":
       return <EngMetricsPage companyName={companyName} />;
     case "standup":

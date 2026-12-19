@@ -4,6 +4,7 @@ export default function Sidebar({ currentPage, setCurrentPage, onClose }) {
   const items = [
     { id: "release-readiness", label: "Release Readiness", icon: Gauge },
     { id: "eng-metrics", label: "Eng Metrics", icon: LineChart },
+  { id: "dora", label: "DORA Metrics", icon: LineChart },
     { id: "standup", label: "Standup", icon: Users },
     { id: "tech-quality", label: "Tech Quality", icon: Shield },
     { id: "integration", label: "Integration", icon: Plug },

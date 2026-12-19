@@ -1,3 +1,4 @@
+import ChecksCard from "./ChecksCard";
 import { EmptyState, PageHeader } from "../../components/ui/ProductUI";
 import MetricCard from "../../components/ui/MetricCard";
 import useGithubMetrics from "../../hooks/useGithubMetrics";
@@ -22,6 +23,6 @@ export default function TechQualityPage({ companyName }) {
           <MetricCard label="Average files changed" value={metrics.averageFilesChanged} description="Across all tracked pull requests" />
         </div>
       )}
-    </section>
+    <ChecksCard companyName={companyName} /></section>
   );
 }

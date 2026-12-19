@@ -1,3 +1,4 @@
+import WebhookSettings from "./WebhookSettings";
 import { ArrowUpRight, Moon, Sun } from "lucide-react";
 import { PageHeader } from "../../components/ui/ProductUI";
 import useIntegrationStatuses from "../../hooks/useIntegrationStatuses";
@@ -146,6 +147,6 @@ export default function SettingsPage({ companyName, theme, onToggleTheme, onOpen
           {slackError && <p className="q-export-error" role="alert">{slackError}</p>}
         </div>
       </div>
-    </section>
+    <WebhookSettings companyName={companyName} /></section>
   );
 }
